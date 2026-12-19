@@ -24,6 +24,7 @@ export default function Navbar() {
 
           {user ? (
             <>
+              <NavLink to="/orders" className={linkClass}>Orders</NavLink>
               <NavLink to="/account" className={linkClass}>
                 Hi, {user.name.split(' ')[0]}
               </NavLink>

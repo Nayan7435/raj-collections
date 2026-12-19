@@ -43,3 +43,10 @@ export const loginUser = (data) =>
   request('/api/auth/login', { method: 'POST', body: data })
 
 export const getMe = (token) => request('/api/auth/me', { token })
+
+export const createOrder = (data, token) =>
+  request('/api/orders', { method: 'POST', body: data, token })
+
+export const getMyOrders = (token) => request('/api/orders/mine', { token })
+
+export const getOrder = (id, token) => request(`/api/orders/${id}`, { token })

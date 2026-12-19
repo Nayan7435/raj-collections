@@ -4,4 +4,5 @@ export const STORE = {
   phone: '+91 99999 99999',
   freeShippingAbove: 999,
   shippingFee: 79,
+  codFee: 40,
 }
