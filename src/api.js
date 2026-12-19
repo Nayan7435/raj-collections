@@ -1,14 +1,45 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
-export async function getProducts() {
-  const res = await fetch(`${API_URL}/api/products`);
-  if (!res.ok) throw new Error("Products is not loaded");
-  return res.json();
+async function request(path, { method = 'GET', body, token } = {}) {
+  let res
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        ...(body && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new Error('Server se connect nahi ho paya. Thodi der baad try karo.')
+  }
+
+  const data = await res.json().catch(() => ({}))
+
+  if (!res.ok) {
+    const err = new Error(data.message || 'Kuch gadbad ho gayi')
+    err.status = res.status
+    throw err
+  }
+  return data
 }
+
+export const getProducts = () => request('/api/products')
 
 export async function getProduct(id) {
-  const res = await fetch(`${API_URL}/api/products/${id}`);
-  if (res.status === 404 || res.status === 400) return null;
-  if (!res.ok) throw new Error("Product is not loaded");
-  return res.json();
+  try {
+    return await request(`/api/products/${id}`)
+  } catch (err) {
+    if (err.status === 404 || err.status === 400) return null
+    throw err
+  }
 }
+
+export const registerUser = (data) =>
+  request('/api/auth/register', { method: 'POST', body: data })
+
+export const loginUser = (data) =>
+  request('/api/auth/login', { method: 'POST', body: data })
+
+export const getMe = (token) => request('/api/auth/me', { token })
