@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import productRoutes from "./routes/ProductRoutes.js"
-import authRoutes from "./routes/authRoutes.js"
+import authRoutes from './routes/authRoutes.js'
 
 const app = express();
 
