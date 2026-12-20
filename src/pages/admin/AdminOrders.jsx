@@ -1,57 +1,61 @@
-import { useEffect, useState } from 'react'
-import { getAdminOrders, updateOrderStatus } from '../../api'
-import { useAuth } from '../../context/AuthContext'
-import { PAYMENT_LABEL, STATUS_LABEL, formatDate } from '../../utils/orderLabels'
+import { useEffect, useState } from "react";
+import { getAdminOrders, updateOrderStatus } from "../../api";
+import { useAuth } from "../../context/AuthContext";
+import {
+  PAYMENT_LABEL,
+  STATUS_LABEL,
+  formatDate,
+} from "../../utils/orderLabels";
 
-const STATUSES = ['placed', 'confirmed', 'shipped', 'delivered', 'cancelled']
-const FILTERS = ['all', ...STATUSES]
+const STATUSES = ["placed", "confirmed", "shipped", "delivered", "cancelled"];
+const FILTERS = ["all", ...STATUSES];
 
 export default function AdminOrders() {
-  const { token } = useAuth()
+  const { token } = useAuth();
 
-  const [filter, setFilter] = useState('all')
-  const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [savingId, setSavingId] = useState(null)
+  const [filter, setFilter] = useState("all");
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState(null);
 
   useEffect(() => {
-    let ignore = false
-    setLoading(true)
-    setError('')
+    let ignore = false;
+    setLoading(true);
+    setError("");
 
-    getAdminOrders(filter === 'all' ? '' : filter, token)
+    getAdminOrders(filter === "all" ? "" : filter, token)
       .then((data) => {
-        if (!ignore) setOrders(data)
+        if (!ignore) setOrders(data);
       })
       .catch((err) => {
-        if (!ignore) setError(err.message)
+        if (!ignore) setError(err.message);
       })
       .finally(() => {
-        if (!ignore) setLoading(false)
-      })
+        if (!ignore) setLoading(false);
+      });
 
     return () => {
-      ignore = true
-    }
-  }, [filter, token])
+      ignore = true;
+    };
+  }, [filter, token]);
 
   const changeStatus = async (id, status) => {
-    setSavingId(id)
-    setError('')
+    setSavingId(id);
+    setError("");
     try {
-      const updated = await updateOrderStatus(id, status, token)
+      const updated = await updateOrderStatus(id, status, token);
       setOrders((prev) =>
-        filter !== 'all' && updated.orderStatus !== filter
+        filter !== "all" && updated.orderStatus !== filter
           ? prev.filter((o) => o._id !== id)
-          : prev.map((o) => (o._id === id ? updated : o))
-      )
+          : prev.map((o) => (o._id === id ? updated : o)),
+      );
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     } finally {
-      setSavingId(null)
+      setSavingId(null);
     }
-  }
+  };
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-10">
@@ -64,18 +68,22 @@ export default function AdminOrders() {
             onClick={() => setFilter(f)}
             className={`rounded-full border px-4 py-1.5 text-sm ${
               filter === f
-                ? 'border-brand bg-brand text-white'
-                : 'bg-white hover:border-brand'
+                ? "border-brand bg-brand text-white"
+                : "bg-white hover:border-brand"
             }`}
           >
-            {f === 'all' ? 'Sab' : STATUS_LABEL[f]}
+            {f === "all" ? "Sab" : STATUS_LABEL[f]}
           </button>
         ))}
       </div>
 
-      {loading && <p className="mt-10 text-center text-stone-500">Loading...</p>}
+      {loading && (
+        <p className="mt-10 text-center text-stone-500">Loading...</p>
+      )}
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
 
       {!loading && orders.length === 0 && !error && (
@@ -84,8 +92,10 @@ export default function AdminOrders() {
 
       <div className="mt-6 space-y-5">
         {orders.map((o) => {
-          const a = o.shippingAddress
-          const locked = ['delivered', 'cancelled'].includes(o.orderStatus)
+          const a = o.shippingAddress;
+          const locked = ["payment_pending", "delivered", "cancelled"].includes(
+            o.orderStatus,
+          );
 
           return (
             <article key={o._id} className="rounded-2xl bg-white p-5 shadow-sm">
@@ -94,7 +104,8 @@ export default function AdminOrders() {
                   <p className="font-semibold">{o.orderNumber}</p>
                   <p className="text-stone-500">{formatDate(o.createdAt)}</p>
                   <p className="mt-1 text-stone-500">
-                    Account: {o.user?.name || 'Deleted user'} ({o.user?.email || '-'})
+                    Account: {o.user?.name || "Deleted user"} (
+                    {o.user?.email || "-"})
                   </p>
                 </div>
 
@@ -106,7 +117,10 @@ export default function AdminOrders() {
                     onChange={(e) => changeStatus(o._id, e.target.value)}
                     className="rounded-lg border bg-white px-3 py-1.5 disabled:opacity-60"
                   >
-                    {STATUSES.map((s) => (
+                    {(STATUSES.includes(o.orderStatus)
+                      ? STATUSES
+                      : [o.orderStatus, ...STATUSES]
+                    ).map((s) => (
                       <option key={s} value={s}>
                         {STATUS_LABEL[s]}
                       </option>
@@ -116,7 +130,9 @@ export default function AdminOrders() {
               </div>
 
               <div className="mt-4 rounded-lg bg-stone-50 p-3 text-sm">
-                <p className="font-medium">{a.name} · {a.phone}</p>
+                <p className="font-medium">
+                  {a.name} · {a.phone}
+                </p>
                 <p className="text-stone-600">
                   {a.address}, {a.city}, {a.state} - {a.pincode}
                 </p>
@@ -124,7 +140,10 @@ export default function AdminOrders() {
 
               <ul className="mt-3 divide-y text-sm">
                 {o.items.map((i) => (
-                  <li key={`${i.product}-${i.size}`} className="flex justify-between gap-3 py-2">
+                  <li
+                    key={`${i.product}-${i.size}`}
+                    className="flex justify-between gap-3 py-2"
+                  >
                     <span>
                       {i.name} ({i.size}) × {i.qty}
                     </span>
@@ -135,15 +154,15 @@ export default function AdminOrders() {
 
               <div className="mt-3 flex flex-wrap justify-between gap-2 border-t pt-3 text-sm">
                 <span className="text-stone-600">
-                  {PAYMENT_LABEL[o.paymentMethod]} ·{' '}
-                  {o.paymentStatus === 'paid' ? 'Paid' : 'Payment pending'}
+                  {PAYMENT_LABEL[o.paymentMethod]} ·{" "}
+                  {o.paymentStatus === "paid" ? "Paid" : "Payment pending"}
                 </span>
                 <span className="font-semibold">Total: ₹{o.total}</span>
               </div>
             </article>
-          )
+          );
         })}
       </div>
     </section>
-  )
+  );
 }

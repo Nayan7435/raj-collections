@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { STORE } from '../data/store'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
-import { createOrder } from '../api'
+import { createOrder, verifyPayment } from '../api'
+import { payWithRazorpay } from '../utils/razorpay'
 import FormField from '../components/FormFeild'
 
 export default function Checkout() {
@@ -19,6 +20,7 @@ export default function Checkout() {
     state: '',
     pincode: '',
   })
+  const [method, setMethod] = useState('online')
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -35,7 +37,8 @@ export default function Checkout() {
   }
 
   const shipping = subtotal >= STORE.freeShippingAbove ? 0 : STORE.shippingFee
-  const total = subtotal + shipping + STORE.codFee
+  const codFee = method === 'cod' ? STORE.codFee : 0
+  const total = subtotal + shipping + codFee
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -51,30 +54,69 @@ export default function Checkout() {
     return Object.keys(e).length === 0
   }
 
+  const goOrders = (notice) =>
+    navigate('/orders', { replace: true, state: { notice } })
+
   const onSubmit = async (e) => {
     e.preventDefault()
     setServerError('')
     if (!validate()) return
 
     setBusy(true)
+    let created = null
+
     try {
-      const order = await createOrder(
+      created = await createOrder(
         {
           items: items.map((i) => ({ productId: i.id, size: i.size, qty: i.qty })),
           shippingAddress: form,
-          paymentMethod: 'cod',
+          paymentMethod: method,
         },
         token
       )
-      clearCart()
-      navigate(`/order-success/${order._id}`, { replace: true })
+      const { order, razorpay } = created
+
+      // Cash on Delivery: order ho gaya
+      if (!razorpay) {
+        clearCart()
+        navigate(`/order-success/${order._id}`, { replace: true })
+        return
+      }
+
+      // Online payment: popup kholo
+      await payWithRazorpay({
+        session: razorpay,
+        order,
+        user,
+        onPaid: async (response) => {
+          clearCart()
+          try {
+            await verifyPayment({ orderId: order._id, ...response }, token)
+            navigate(`/order-success/${order._id}`, { replace: true })
+          } catch {
+            goOrders(
+              'Payment ho gaya hai, par confirm hone me der lag rahi hai. Thodi der baad Orders page refresh karo.'
+            )
+          }
+        },
+        onDismiss: () => {
+          clearCart()
+          goOrders(
+            'Payment complete nahi hui. Order pending hai, "Ab pay karo" dabake payment kar sakte ho.'
+          )
+        },
+        onFailed: (msg) => setServerError(msg || 'Payment fail ho gaya. Dobara try karo.'),
+      })
     } catch (err) {
-      setServerError(
-        err.status === 401
-          ? 'Session khatam ho gaya. Dobara login karo.'
-          : err.message
-      )
-      setBusy(false)
+      if (created) {
+        clearCart()
+        goOrders(err.message + ' Order pending hai, "Ab pay karo" se payment kar sakte ho.')
+      } else {
+        setServerError(
+          err.status === 401 ? 'Session khatam ho gaya. Dobara login karo.' : err.message
+        )
+        setBusy(false)
+      }
     }
   }
 
@@ -113,23 +155,29 @@ export default function Checkout() {
         <section>
           <h2 className="text-xl font-bold text-brand">Payment</h2>
           <div className="mt-4 space-y-3">
-            <label className="flex items-start gap-3 rounded-xl border border-brand bg-white p-4 ring-1 ring-brand">
-              <input type="radio" name="method" checked readOnly className="mt-1 accent-brand" />
-              <span>
-                <span className="block font-medium">Cash on Delivery</span>
-                <span className="text-sm text-stone-500">
-                  Delivery par cash do (+₹{STORE.codFee} COD charge)
+            {[
+              ['online', 'Online Payment', 'UPI, Card, NetBanking, Wallet. COD charge nahi lagta.'],
+              ['cod', 'Cash on Delivery', `Delivery par cash do (+₹${STORE.codFee} COD charge)`],
+            ].map(([value, title, desc]) => (
+              <label
+                key={value}
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-4 ${
+                  method === value ? 'border-brand ring-1 ring-brand' : ''
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="method"
+                  checked={method === value}
+                  onChange={() => setMethod(value)}
+                  className="mt-1 accent-brand"
+                />
+                <span>
+                  <span className="block font-medium">{title}</span>
+                  <span className="text-sm text-stone-500">{desc}</span>
                 </span>
-              </span>
-            </label>
-
-            <label className="flex items-start gap-3 rounded-xl border bg-stone-100 p-4 opacity-60">
-              <input type="radio" name="method" disabled className="mt-1" />
-              <span>
-                <span className="block font-medium">Online Payment (UPI, Card, NetBanking)</span>
-                <span className="text-sm text-stone-500">Jaldi aa raha hai</span>
-              </span>
-            </label>
+              </label>
+            ))}
           </div>
         </section>
       </div>
@@ -157,10 +205,12 @@ export default function Checkout() {
             <span>Shipping</span>
             <span>{shipping === 0 ? 'FREE' : `₹${shipping}`}</span>
           </div>
-          <div className="flex justify-between">
-            <span>COD charge</span>
-            <span>₹{STORE.codFee}</span>
-          </div>
+          {codFee > 0 && (
+            <div className="flex justify-between">
+              <span>COD charge</span>
+              <span>₹{codFee}</span>
+            </div>
+          )}
           <div className="flex justify-between border-t pt-2 text-base font-semibold">
             <span>Total</span>
             <span>₹{total}</span>
@@ -175,7 +225,11 @@ export default function Checkout() {
           disabled={busy}
           className="mt-5 w-full rounded-full bg-brand py-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
         >
-          {busy ? 'Order ho raha hai...' : 'Place Order (COD)'}
+          {busy
+            ? 'Please wait...'
+            : method === 'cod'
+              ? 'Place Order (COD)'
+              : `Pay ₹${total}`}
         </button>
       </aside>
     </form>

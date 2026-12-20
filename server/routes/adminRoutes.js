@@ -47,6 +47,10 @@ router.patch("/orders/:id/status", async (req, res) => {
       return res.status(404).json({ message: "Order nahi mila" });
     }
 
+    if (order.orderStatus === "payment_pending") {
+      return res.status(400).json({ message: "Payment abhi pending hai" });
+    }
+
     if (["delivered", "cancelled"].includes(order.orderStatus)) {
       return res
         .status(400)

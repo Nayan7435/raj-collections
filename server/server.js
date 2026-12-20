@@ -6,6 +6,7 @@ import productRoutes from "./routes/ProductRoutes.js"
 import authRoutes from './routes/authRoutes.js'
 import orderRoutes from './routes/orderRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
+import paymentRoutes from './routes/paymentRoutes.js'
 
 
 const app = express();
@@ -21,6 +22,7 @@ app.use("/api/products", productRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/payments', paymentRoutes);
 
 const PORT = process.env.PORT || 5000;
 

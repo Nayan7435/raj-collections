@@ -1,4 +1,5 @@
 export const STATUS_LABEL = {
+  payment_pending: 'Payment Pending',
   placed: 'Order Placed',
   confirmed: 'Confirmed',
   shipped: 'Shipped',
