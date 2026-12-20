@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "seed": "node seed.js",
-    "make-admin": "node makeAdmin.js"
+    "make-admin": "node makeAdmin.js",
+    "test-webhook": "node testWebhook.js"
   },
   "keywords": [],
   "author": "",

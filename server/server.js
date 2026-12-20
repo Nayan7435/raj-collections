@@ -7,11 +7,13 @@ import authRoutes from './routes/authRoutes.js'
 import orderRoutes from './routes/orderRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
 import paymentRoutes from './routes/paymentRoutes.js'
+import webhookRoutes from './routes/webhookRoutes.js'
 
 
 const app = express();
 
 app.use(cors());
+app.use('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), webhookRoutes);
 app.use(express.json());
 
 app.get("/", (req, res) => {
