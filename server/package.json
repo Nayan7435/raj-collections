@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "make-admin": "node makeAdmin.js"
   },
   "keywords": [],
   "author": "",

@@ -1,19 +1,21 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { CartProvider } from "./context/CartContext";
-import { AuthProvider } from "./context/AuthContext";
-import Layout from "./components/Layout";
-import ProtectedRoute from "./components/ProtectedRoute";
-import Home from "./pages/Home";
-import Shop from "./pages/Shop";
-import Product from "./pages/Product";
-import Cart from "./pages/Cart";
-import About from "./pages/About";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Account from "./pages/Account";
-import Checkout from "./pages/Checkout";
-import Orders from "./pages/Orders";
-import OrderSuccess from "./pages/OrderSuccess";
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { CartProvider } from './context/CartContext'
+import { AuthProvider } from './context/AuthContext'
+import Layout from './components/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
+import AdminRoute from './components/AdminRoute'
+import Home from './pages/Home'
+import Shop from './pages/Shop'
+import Product from './pages/Product'
+import Cart from './pages/Cart'
+import About from './pages/About'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import Account from './pages/Account'
+import Checkout from './pages/Checkout'
+import Orders from './pages/Orders'
+import OrderSuccess from './pages/OrderSuccess'
+import AdminOrders from './pages/admin/AdminOrders'
 
 export default function App() {
   return (
@@ -37,11 +39,15 @@ export default function App() {
                 <Route path="/order-success/:id" element={<OrderSuccess />} />
               </Route>
 
+              <Route element={<AdminRoute />}>
+                <Route path="/admin/orders" element={<AdminOrders />} />
+              </Route>
+
               <Route path="*" element={<Home />} />
             </Route>
           </Routes>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
-  );
+  )
 }

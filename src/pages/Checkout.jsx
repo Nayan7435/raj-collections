@@ -114,7 +114,7 @@ export default function Checkout() {
           <h2 className="text-xl font-bold text-brand">Payment</h2>
           <div className="mt-4 space-y-3">
             <label className="flex items-start gap-3 rounded-xl border border-brand bg-white p-4 ring-1 ring-brand">
-              <input type="radio" name="method" checked readOnly className="mt-1 accent-[#1f3d36]" />
+              <input type="radio" name="method" checked readOnly className="mt-1 accent-brand" />
               <span>
                 <span className="block font-medium">Cash on Delivery</span>
                 <span className="text-sm text-stone-500">

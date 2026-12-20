@@ -50,3 +50,16 @@ export const createOrder = (data, token) =>
 export const getMyOrders = (token) => request('/api/orders/mine', { token })
 
 export const getOrder = (id, token) => request(`/api/orders/${id}`, { token })
+
+export const cancelOrder = (id, token) =>
+  request(`/api/orders/${id}/cancel`, { method: 'PATCH', token })
+
+export const getAdminOrders = (status, token) =>
+  request(`/api/admin/orders${status ? `?status=${status}` : ''}`, { token })
+
+export const updateOrderStatus = (id, status, token) =>
+  request(`/api/admin/orders/${id}/status`, {
+    method: 'PATCH',
+    body: { status },
+    token,
+  })
