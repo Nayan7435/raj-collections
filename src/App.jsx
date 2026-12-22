@@ -15,7 +15,10 @@ import Account from './pages/Account'
 import Checkout from './pages/Checkout'
 import Orders from './pages/Orders'
 import OrderSuccess from './pages/OrderSuccess'
+import AdminLayout from './pages/admin/AdminLayout'
 import AdminOrders from './pages/admin/AdminOrders'
+import AdminProducts from './pages/admin/AdminProducts'
+import ProductForm from './pages/admin/ProductForm'
 
 export default function App() {
   return (
@@ -40,7 +43,12 @@ export default function App() {
               </Route>
 
               <Route element={<AdminRoute />}>
-                <Route path="/admin/orders" element={<AdminOrders />} />
+                <Route element={<AdminLayout />}>
+                  <Route path="/admin/orders" element={<AdminOrders />} />
+                  <Route path="/admin/products" element={<AdminProducts />} />
+                  <Route path="/admin/products/new" element={<ProductForm />} />
+                  <Route path="/admin/products/:id/edit" element={<ProductForm />} />
+                </Route>
               </Route>
 
               <Route path="*" element={<Home />} />
