@@ -14,7 +14,7 @@ await mongoose.connect(process.env.MONGO_URI);
 const user = await User.findOneAndUpdate(
   { email: email.toLowerCase().trim() },
   { role: "admin" },
-  { new: true },
+  { returnDocument: 'after' },
 );
 
 console.log(user ? `${user.email} ab admin hai` : "Is email ka user nahi mila");

@@ -5,6 +5,7 @@ import Product from '../models/Product.js'
 import { protect } from '../middleware/auth.js'
 import { SHIPPING } from '../config.js'
 import { getCheckoutData } from '../razorpay.js'
+import { reserveStock, restock } from '../stock.js'
 
 const router = Router()
 
@@ -80,7 +81,7 @@ router.post('/', async (req, res) => {
       if (!p) {
         return res.status(400).json({ message: 'Ek product ab available nahi hai' })
       }
-      if (!p.sizes.includes(i.size)) {
+      if (!p.variants.some((v) => v.size === i.size)) {
         return res.status(400).json({ message: `${p.name} me ${i.size} size available nahi hai` })
       }
       orderItems.push({
@@ -98,18 +99,33 @@ router.post('/', async (req, res) => {
     const codFee = online ? 0 : SHIPPING.codFee
     const total = subtotal + shippingFee + codFee
 
-    const order = await Order.create({
-      orderNumber: makeOrderNumber(),
-      user: req.user._id,
-      items: orderItems,
-      shippingAddress: address,
-      paymentMethod,
-      orderStatus: online ? 'payment_pending' : 'placed',
-      subtotal,
-      shippingFee,
-      codFee,
-      total,
-    })
+    // Stock ghatao (kam pada to order nahi banega)
+    const reserved = await reserveStock(orderItems)
+    if (!reserved.ok) {
+      const f = reserved.failed
+      return res.status(409).json({
+        message: `${f.name} (${f.size}) ka itna stock nahi hai. Quantity kam karo ya doosri size chuno.`,
+      })
+    }
+
+    let order
+    try {
+      order = await Order.create({
+        orderNumber: makeOrderNumber(),
+        user: req.user._id,
+        items: orderItems,
+        shippingAddress: address,
+        paymentMethod,
+        orderStatus: online ? 'payment_pending' : 'placed',
+        subtotal,
+        shippingFee,
+        codFee,
+        total,
+      })
+    } catch (err) {
+      await restock({ items: orderItems })
+      throw err
+    }
 
     if (!online) {
       return res.status(201).json({ order, razorpay: null })
@@ -121,6 +137,7 @@ router.post('/', async (req, res) => {
     } catch (err) {
       console.error(err)
       await order.deleteOne()
+      await restock(order)
       return res
         .status(502)
         .json({ message: 'Payment shuru nahi ho paya. Thodi der baad try karo.' })
@@ -183,15 +200,20 @@ router.patch('/:id/cancel', async (req, res) => {
       })
     }
 
-    if (!['placed', 'payment_pending'].includes(order.orderStatus)) {
+    const cancelled = await Order.findOneAndUpdate(
+      { _id: id, orderStatus: { $in: ['placed', 'payment_pending'] } },
+      { orderStatus: 'cancelled' },
+      { returnDocument: 'after' }
+    )
+
+    if (!cancelled) {
       return res
         .status(400)
         .json({ message: 'Ye order ab cancel nahi ho sakta. Humse contact karo.' })
     }
 
-    order.orderStatus = 'cancelled'
-    await order.save()
-    res.json(order)
+    await restock(cancelled)
+    res.json(cancelled)
   } catch (err) {
     res.status(500).json({ message: 'Order cancel nahi ho paya' })
   }

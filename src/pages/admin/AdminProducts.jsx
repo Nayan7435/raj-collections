@@ -71,12 +71,26 @@ export default function AdminProducts() {
 
             <div className="min-w-0 flex-1">
               <p className="font-medium">{p.name}</p>
-              <p className="text-sm text-stone-500">
-                {p.category} · Sizes: {p.sizes.join(', ')}
-              </p>
+              <p className="text-sm text-stone-500">{p.category}</p>
               <p className="text-sm">
                 <span className="font-semibold">₹{p.price}</span>{' '}
                 <span className="text-stone-400 line-through">₹{p.mrp}</span>
+              </p>
+              <p className="mt-1 text-sm">
+                {p.variants.map((v) => (
+                  <span
+                    key={v.size}
+                    className={`mr-3 ${
+                      v.stock === 0
+                        ? 'font-medium text-accent'
+                        : v.stock <= 3
+                          ? 'font-medium text-amber-700'
+                          : 'text-stone-600'
+                    }`}
+                  >
+                    {v.size}: {v.stock}
+                  </span>
+                ))}
               </p>
             </div>
 

@@ -5,11 +5,77 @@ import Order from '../models/Order.js'
 import Product, { CATEGORIES } from '../models/Product.js'
 import { protect, adminOnly } from '../middleware/auth.js'
 import { uploadImage } from '../cloudinary.js'
+import { restock } from '../stock.js'
 
 const router = Router()
 
 // Is file ke saare routes: pehle login, phir admin check
 router.use(protect, adminOnly)
+
+/* ---------------- Dashboard ---------------- */
+
+const LOW_STOCK = 3
+const IST_OFFSET = 5.5 * 60 * 60 * 1000
+
+// Aaj ki shuruaat (India ke hisaab se)
+function startOfTodayIST() {
+  const shifted = new Date(Date.now() + IST_OFFSET)
+  shifted.setUTCHours(0, 0, 0, 0)
+  return new Date(shifted.getTime() - IST_OFFSET)
+}
+
+// GET /api/admin/stats
+router.get('/stats', async (req, res) => {
+  try {
+    const [revenueAgg, statusAgg, todayOrders, products, recentOrders] = await Promise.all([
+      Order.aggregate([
+        { $match: { paymentStatus: 'paid', orderStatus: { $ne: 'cancelled' } } },
+        { $group: { _id: null, revenue: { $sum: '$total' }, orders: { $sum: 1 } } },
+      ]),
+      Order.aggregate([{ $group: { _id: '$orderStatus', count: { $sum: 1 } } }]),
+      Order.countDocuments({
+        createdAt: { $gte: startOfTodayIST() },
+        orderStatus: { $nin: ['cancelled', 'payment_pending'] },
+      }),
+      Product.find().select('name image variants'),
+      Order.find().sort({ createdAt: -1 }).limit(5).populate('user', 'name'),
+    ])
+
+    const statusCounts = {
+      payment_pending: 0,
+      placed: 0,
+      confirmed: 0,
+      shipped: 0,
+      delivered: 0,
+      cancelled: 0,
+    }
+    statusAgg.forEach((s) => {
+      statusCounts[s._id] = s.count
+    })
+
+    const lowStock = products
+      .map((p) => ({
+        _id: p._id,
+        name: p.name,
+        image: p.image,
+        low: p.variants.filter((v) => v.stock <= LOW_STOCK),
+      }))
+      .filter((p) => p.low.length > 0)
+
+    res.json({
+      revenue: revenueAgg[0]?.revenue || 0,
+      paidOrders: revenueAgg[0]?.orders || 0,
+      todayOrders,
+      productCount: products.length,
+      statusCounts,
+      lowStock,
+      recentOrders,
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ message: 'Dashboard load nahi ho paya' })
+  }
+})
 
 /* ---------------- Orders ---------------- */
 
@@ -57,6 +123,26 @@ router.patch('/orders/:id/status', async (req, res) => {
     }
     if (['delivered', 'cancelled'].includes(order.orderStatus)) {
       return res.status(400).json({ message: 'Ye order ab badla nahi ja sakta' })
+    }
+
+    // Cancel: stock wapas aata hai
+    if (status === 'cancelled') {
+      const cancelled = await Order.findOneAndUpdate(
+        { _id: id, orderStatus: { $in: ['placed', 'confirmed', 'shipped'] } },
+        { orderStatus: 'cancelled' },
+        { returnDocument: 'after' }
+      )
+      if (!cancelled) {
+        return res.status(400).json({ message: 'Ye order ab badla nahi ja sakta' })
+      }
+
+      await restock(cancelled)
+      if (cancelled.paymentStatus === 'paid') {
+        console.warn(`REFUND NEEDED: ${cancelled.orderNumber} cancel hua, par payment aa chuki hai`)
+      }
+
+      await cancelled.populate('user', 'name email')
+      return res.json(cancelled)
     }
 
     order.orderStatus = status
@@ -121,9 +207,6 @@ function parseProduct(body) {
   const price = Number(b.price)
   const mrp = Number(b.mrp)
   const image = text(b.image)
-  const sizes = Array.isArray(b.sizes)
-    ? [...new Set(b.sizes.map(text).filter(Boolean))]
-    : []
 
   if (name.length < 2 || name.length > 100) {
     return { error: 'Product ka naam 2 se 100 akshar ka ho' }
@@ -137,14 +220,35 @@ function parseProduct(body) {
   if (!Number.isInteger(mrp) || mrp < price) {
     return { error: 'MRP price se kam nahi ho sakta' }
   }
-  if (sizes.length === 0 || sizes.length > 12 || sizes.some((s) => s.length > 10)) {
-    return { error: 'Sizes 1 se 12 ho, aur har size 10 akshar tak' }
-  }
   if (!/^https:\/\/\S+$/.test(image)) {
     return { error: 'Photo ka https link chahiye' }
   }
 
-  return { data: { name, category, price, mrp, sizes, image } }
+  const input = Array.isArray(b.variants) ? b.variants : []
+  if (input.length === 0 || input.length > 12) {
+    return { error: 'Kam se kam 1 aur zyada se zyada 12 sizes rakho' }
+  }
+
+  const seen = new Set()
+  const variants = []
+  for (const v of input) {
+    const size = text(v?.size)
+    const stock = Number(v?.stock)
+
+    if (!size || size.length > 10) {
+      return { error: 'Har size 1 se 10 akshar ki ho' }
+    }
+    if (seen.has(size)) {
+      return { error: `${size} size do baar likhi hai` }
+    }
+    if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
+      return { error: 'Stock 0 ya usse zyada ka poora number ho' }
+    }
+    seen.add(size)
+    variants.push({ size, stock })
+  }
+
+  return { data: { name, category, price, mrp, variants, image } }
 }
 
 // POST /api/admin/products
@@ -177,7 +281,7 @@ router.put('/products/:id', async (req, res) => {
 
   try {
     const product = await Product.findByIdAndUpdate(id, data, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     })
     if (!product) {

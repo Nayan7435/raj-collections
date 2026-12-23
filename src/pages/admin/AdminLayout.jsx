@@ -9,7 +9,8 @@ export default function AdminLayout() {
   return (
     <div>
       <div className="border-b bg-white">
-        <div className="mx-auto flex max-w-5xl gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-4 py-3">
+          <NavLink to="/admin" end className={tabClass}>Dashboard</NavLink>
           <NavLink to="/admin/orders" className={tabClass}>Orders</NavLink>
           <NavLink to="/admin/products" className={tabClass}>Products</NavLink>
         </div>

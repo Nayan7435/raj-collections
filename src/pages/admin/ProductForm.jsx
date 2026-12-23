@@ -11,7 +11,14 @@ import { useAuth } from '../../context/AuthContext'
 import FormField from '../../components/FormFeild'
 
 const CATS = CATEGORIES.filter((c) => c !== 'All')
-const emptyForm = { name: '', category: CATS[0], price: '', mrp: '', sizes: '', image: '' }
+const emptyForm = {
+  name: '',
+  category: CATS[0],
+  price: '',
+  mrp: '',
+  variants: [{ size: '', stock: '' }],
+  image: '',
+}
 
 export default function ProductForm() {
   const { id } = useParams()
@@ -43,7 +50,7 @@ export default function ProductForm() {
           category: p.category,
           price: String(p.price),
           mrp: String(p.mrp),
-          sizes: p.sizes.join(', '),
+          variants: p.variants.map((v) => ({ size: v.size, stock: String(v.stock) })),
           image: p.image,
         })
       })
@@ -76,9 +83,17 @@ export default function ProductForm() {
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const parseSizes = () => [
-    ...new Set(form.sizes.split(',').map((s) => s.trim()).filter(Boolean)),
-  ]
+  const setVariant = (index, field, value) =>
+    setForm((f) => ({
+      ...f,
+      variants: f.variants.map((v, i) => (i === index ? { ...v, [field]: value } : v)),
+    }))
+
+  const addVariant = () =>
+    setForm((f) => ({ ...f, variants: [...f.variants, { size: '', stock: '' }] }))
+
+  const removeVariant = (index) =>
+    setForm((f) => ({ ...f, variants: f.variants.filter((_, i) => i !== index) }))
 
   const onFile = async (e) => {
     const file = e.target.files?.[0]
@@ -106,7 +121,16 @@ export default function ProductForm() {
     if (form.name.trim().length < 2) er.name = 'Product ka naam daalo'
     if (!Number.isInteger(price) || price < 1) er.price = 'Price poora number ho (1 ya zyada)'
     if (!Number.isInteger(mrp) || mrp < price) er.mrp = 'MRP price se kam nahi ho sakta'
-    if (parseSizes().length === 0) er.sizes = 'Kam se kam ek size likho, comma se alag karke'
+
+    const sizes = form.variants.map((v) => v.size.trim())
+    const badSize = sizes.some((s) => !s || s.length > 10)
+    const badStock = form.variants.some(
+      (v) => v.stock === '' || !Number.isInteger(Number(v.stock)) || Number(v.stock) < 0
+    )
+    if (badSize) er.variants = 'Har size likho (10 akshar tak)'
+    else if (new Set(sizes).size !== sizes.length) er.variants = 'Ek size do baar likhi hai'
+    else if (badStock) er.variants = 'Har size ka stock 0 ya usse zyada ka poora number ho'
+
     if (!form.image) er.image = 'Product ki photo upload karo'
 
     setErrors(er)
@@ -123,7 +147,10 @@ export default function ProductForm() {
       category: form.category,
       price: Number(form.price),
       mrp: Number(form.mrp),
-      sizes: parseSizes(),
+      variants: form.variants.map((v) => ({
+        size: v.size.trim(),
+        stock: Number(v.stock),
+      })),
       image: form.image,
     }
 
@@ -198,13 +225,51 @@ export default function ProductForm() {
           />
         </div>
 
-        <FormField
-          label="Sizes (comma se alag karo, jaise S, M, L, XL)"
-          name="sizes"
-          value={form.sizes}
-          onChange={onChange}
-          error={errors.sizes}
-        />
+        <fieldset className="text-sm">
+          <legend className="mb-2 text-stone-600">Sizes aur stock</legend>
+
+          <div className="space-y-2">
+            {form.variants.map((v, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input
+                  aria-label={`Size ${i + 1}`}
+                  placeholder="Size (S, M, 32...)"
+                  value={v.size}
+                  onChange={(e) => setVariant(i, 'size', e.target.value)}
+                  className="w-full rounded-lg border bg-white px-3 py-2 outline-none focus:border-brand"
+                />
+                <input
+                  aria-label={`Size ${i + 1} ka stock`}
+                  placeholder="Stock"
+                  type="number"
+                  min="0"
+                  inputMode="numeric"
+                  value={v.stock}
+                  onChange={(e) => setVariant(i, 'stock', e.target.value)}
+                  className="w-32 rounded-lg border bg-white px-3 py-2 outline-none focus:border-brand"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeVariant(i)}
+                  disabled={form.variants.length === 1}
+                  aria-label={`Size ${i + 1} hatao`}
+                  className="px-2 text-lg text-stone-500 disabled:opacity-30"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={addVariant}
+            className="mt-3 text-sm font-medium text-brand underline"
+          >
+            + Ek aur size jodo
+          </button>
+          {errors.variants && <p className="mt-2 text-xs text-accent">{errors.variants}</p>}
+        </fieldset>
 
         <div className="text-sm">
           <label htmlFor="photo" className="mb-1 block text-stone-600">

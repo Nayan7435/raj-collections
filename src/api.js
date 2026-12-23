@@ -91,3 +91,5 @@ export function adminUploadImage(file, token) {
   form.append('image', file)
   return request('/api/admin/upload', { method: 'POST', body: form, token })
 }
+
+export const getAdminStats = (token) => request('/api/admin/stats', { token })

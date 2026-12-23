@@ -9,7 +9,8 @@
     "start": "node server.js",
     "seed": "node seed.js",
     "make-admin": "node makeAdmin.js",
-    "test-webhook": "node testWebhook.js"
+    "test-webhook": "node testWebhook.js",
+    "migrate-stock": "node migrateStock.js"
   },
   "keywords": [],
   "author": "",
