@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { STORE } from "../data/store";
 import { useCart } from "../context/CartContext";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function Cart() {
   const { items, subtotal, updateQty, removeItem, clearCart } = useCart();
@@ -10,6 +11,8 @@ export default function Cart() {
       clearCart();
     }
   };
+
+  usePageTitle('Your Cart');
 
   if (items.length === 0) {
     return (

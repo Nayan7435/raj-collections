@@ -9,6 +9,7 @@ import {
 } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import FormField from '../../components/FormFeild'
+import usePageTitle from '../../hooks/usePageTitle'
 
 const CATS = CATEGORIES.filter((c) => c !== 'All')
 const emptyForm = {
@@ -33,6 +34,8 @@ export default function ProductForm() {
   const [notFound, setNotFound] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
+
+  usePageTitle('Admin Product');
 
   useEffect(() => {
     if (!id) return

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { adminDeleteProduct, getProducts } from '../../api'
 import { useAuth } from '../../context/AuthContext'
+import usePageTitle from '../../hooks/usePageTitle'
 
 export default function AdminProducts() {
   const { token } = useAuth()
@@ -10,6 +11,8 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+
+  usePageTitle('Admin Products');
 
   useEffect(() => {
     let ignore = false

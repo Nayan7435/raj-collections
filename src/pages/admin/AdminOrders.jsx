@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAdminOrders, updateOrderStatus } from "../../api";
 import { useAuth } from "../../context/AuthContext";
+import usePageTitle from "../../hooks/usePageTitle";
 import {
   PAYMENT_LABEL,
   STATUS_LABEL,
@@ -18,6 +19,8 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [savingId, setSavingId] = useState(null);
+
+  usePageTitle('Admin Orders');
 
   useEffect(() => {
     let ignore = false;

@@ -2,10 +2,12 @@ import { Link } from "react-router-dom";
 import { STORE } from "../data/store";
 import useProducts from "../hooks/useProducts";
 import ProductCard from "../components/ProductCard";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function Home() {
   const { products, loading, error } = useProducts();
   const trending = products.slice(0, 4);
+  usePageTitle();
 
   return (
     <>

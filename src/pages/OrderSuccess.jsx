@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getOrder } from '../api'
 import { useAuth } from '../context/AuthContext'
 import { PAYMENT_LABEL } from '../utils/orderLabels'
+import usePageTitle from '../hooks/usePageTitle'
 
 export default function OrderSuccess() {
   const { id } = useParams()
@@ -11,6 +12,8 @@ export default function OrderSuccess() {
   const [order, setOrder] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  usePageTitle('Order Confirmed');
 
   useEffect(() => {
     let ignore = false

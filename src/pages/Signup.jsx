@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import FormField from '../components/FormFeild'
+import usePageTitle from '../hooks/usePageTitle'
 
 export default function Signup() {
   const { user, register } = useAuth()
@@ -12,6 +13,8 @@ export default function Signup() {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  usePageTitle('Signup');
 
   if (user) return <Navigate to={from} replace />
 

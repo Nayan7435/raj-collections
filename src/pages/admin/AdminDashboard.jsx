@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getAdminStats } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import { STATUS_LABEL, formatDate } from '../../utils/orderLabels'
+import usePageTitle from '../../hooks/usePageTitle'
 
 const money = (n) => '₹' + n.toLocaleString('en-IN')
 
@@ -24,6 +25,8 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  usePageTitle('Admin Dashboard');
 
   useEffect(() => {
     let ignore = false

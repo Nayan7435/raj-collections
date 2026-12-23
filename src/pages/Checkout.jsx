@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { createOrder, verifyPayment } from '../api'
 import { payWithRazorpay } from '../utils/razorpay'
 import FormField from '../components/FormFeild'
+import usePageTitle from '../hooks/usePageTitle'
 
 export default function Checkout() {
   const { items, subtotal, clearCart } = useCart()
@@ -24,6 +25,8 @@ export default function Checkout() {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  usePageTitle('Checkout');
 
   if (items.length === 0) {
     return (

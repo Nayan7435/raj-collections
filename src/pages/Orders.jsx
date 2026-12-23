@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import OrderProgress from '../components/OrderProgress'
 import { payWithRazorpay } from '../utils/razorpay'
 import { PAYMENT_LABEL, STATUS_LABEL, formatDate } from '../utils/orderLabels'
+import usePageTitle from '../hooks/usePageTitle'
 
 export default function Orders() {
   const { token, user } = useAuth()
@@ -16,6 +17,8 @@ export default function Orders() {
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState(null)
+
+  usePageTitle('My Orders');
 
   useEffect(() => {
     let ignore = false

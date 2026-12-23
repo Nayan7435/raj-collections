@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import usePageTitle from '../hooks/usePageTitle'
 
 export default function Account() {
   const { user, logout } = useAuth()
+
+  usePageTitle('My Account');
 
   return (
     <section className="mx-auto max-w-xl px-4 py-14">

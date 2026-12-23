@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import useProduct from '../hooks/useProduct'
+import usePageTitle from '../hooks/usePageTitle'
 import { useCart } from '../context/CartContext'
 
 export default function Product() {
   const { id } = useParams()
   const { addToCart } = useCart()
   const { product, loading, error: fetchError } = useProduct(id)
+  usePageTitle(product ? product.name : 'Product')
 
   const [size, setSize] = useState(null)
   const [error, setError] = useState(false)

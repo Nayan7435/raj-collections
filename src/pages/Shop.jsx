@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CATEGORIES } from "../data/products";
 import useProducts from "../hooks/useProducts";
 import ProductCard from "../components/ProductCard";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function Shop() {
   const { products, loading, error } = useProducts();
@@ -17,6 +18,8 @@ export default function Shop() {
 
   if (sort === "low") list.sort((a, b) => a.price - b.price);
   if (sort === "high") list.sort((a, b) => b.price - a.price);
+
+  usePageTitle('Shop');
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
