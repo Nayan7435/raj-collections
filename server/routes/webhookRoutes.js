@@ -22,14 +22,7 @@ router.post("/", async (req, res) => {
   const signature = req.headers["x-razorpay-signature"];
 
   if (!Buffer.isBuffer(req.body) || !validSignature(req.body, signature)) {
-    const s = process.env.RAZORPAY_WEBHOOK_SECRET || "";
-    console.log("Signature check fail:", {
-      bodyIsBuffer: Buffer.isBuffer(req.body),
-      hasSignatureHeader: typeof signature === "string",
-      secretLength: s.length,
-      secretTrimmedLength: s.trim().length,
-    });
-    return res.status(400).json({ message: "Invalid signature" });
+  return res.status(400).json({ message: 'Invalid signature' })
   }
 
   let event;
