@@ -5,7 +5,7 @@ import Order from "../models/Order.js";
 const router = Router();
 
 function validSignature(rawBody, signature) {
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
   if (!secret || typeof signature !== "string") return false;
 
   const expected = crypto
@@ -22,6 +22,13 @@ router.post("/", async (req, res) => {
   const signature = req.headers["x-razorpay-signature"];
 
   if (!Buffer.isBuffer(req.body) || !validSignature(req.body, signature)) {
+    const s = process.env.RAZORPAY_WEBHOOK_SECRET || "";
+    console.log("Signature check fail:", {
+      bodyIsBuffer: Buffer.isBuffer(req.body),
+      hasSignatureHeader: typeof signature === "string",
+      secretLength: s.length,
+      secretTrimmedLength: s.trim().length,
+    });
     return res.status(400).json({ message: "Invalid signature" });
   }
 
