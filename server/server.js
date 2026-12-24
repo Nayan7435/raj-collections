@@ -41,6 +41,10 @@ app.use('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), web
 
 app.use(express.json({ limit: '10kb' }))
 
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true })
+})
+
 /* ---------- Rate limits ---------- */
 
 const limiter = (limit, minutes, message, extra = {}) =>

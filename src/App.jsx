@@ -15,13 +15,14 @@ import Account from "./pages/Account";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import OrderSuccess from "./pages/OrderSuccess";
-import AdminLayout from "./pages/admin/AdminLayout";
-import AdminOrders from "./pages/admin/AdminOrders";
-import AdminProducts from "./pages/admin/AdminProducts";
-import ProductForm from "./pages/admin/ProductForm";
-import AdminDashboard from "./pages/admin/AdminDashboard";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./pages/NotFound";
+import { lazy, Suspense } from "react";
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminOrders = lazy(() => import("./pages/admin/AdminOrders"));
+const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
+const ProductForm = lazy(() => import("./pages/admin/ProductForm"));
 
 export default function App() {
   return (
@@ -29,42 +30,54 @@ export default function App() {
       <ErrorBoundary>
         <AuthProvider>
           <CartProvider>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/shop" element={<Shop />} />
-                <Route path="/product/:id" element={<Product />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
+            <Suspense
+              fallback={
+                <p className="py-24 text-center text-stone-500">Loading...</p>
+              }
+            >
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/shop" element={<Shop />} />
+                  <Route path="/product/:id" element={<Product />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<Signup />} />
 
-                <Route element={<ProtectedRoute />}>
-                  <Route path="/account" element={<Account />} />
-                  <Route path="/checkout" element={<Checkout />} />
-                  <Route path="/orders" element={<Orders />} />
-                  <Route path="/order-success/:id" element={<OrderSuccess />} />
-                </Route>
-
-                <Route element={<AdminRoute />}>
-                  <Route element={<AdminLayout />}>
-                    <Route path="/admin" element={<AdminDashboard />} />
-                    <Route path="/admin/orders" element={<AdminOrders />} />
-                    <Route path="/admin/products" element={<AdminProducts />} />
+                  <Route element={<ProtectedRoute />}>
+                    <Route path="/account" element={<Account />} />
+                    <Route path="/checkout" element={<Checkout />} />
+                    <Route path="/orders" element={<Orders />} />
                     <Route
-                      path="/admin/products/new"
-                      element={<ProductForm />}
-                    />
-                    <Route
-                      path="/admin/products/:id/edit"
-                      element={<ProductForm />}
+                      path="/order-success/:id"
+                      element={<OrderSuccess />}
                     />
                   </Route>
-                </Route>
 
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
+                  <Route element={<AdminRoute />}>
+                    <Route element={<AdminLayout />}>
+                      <Route path="/admin" element={<AdminDashboard />} />
+                      <Route path="/admin/orders" element={<AdminOrders />} />
+                      <Route
+                        path="/admin/products"
+                        element={<AdminProducts />}
+                      />
+                      <Route
+                        path="/admin/products/new"
+                        element={<ProductForm />}
+                      />
+                      <Route
+                        path="/admin/products/:id/edit"
+                        element={<ProductForm />}
+                      />
+                    </Route>
+                  </Route>
+
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+            </Suspense>
           </CartProvider>
         </AuthProvider>
       </ErrorBoundary>

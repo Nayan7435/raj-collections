@@ -10,7 +10,10 @@
     "seed": "node seed.js",
     "make-admin": "node makeAdmin.js",
     "test-webhook": "node testWebhook.js",
-    "migrate-stock": "node migrateStock.js"
+    "migrate-stock": "node migrateStock.js",
+    "engines": {
+      "node": ">=20"
+    }
   },
   "keywords": [],
   "author": "",
