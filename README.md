@@ -2,7 +2,7 @@
 
 Full-stack online clothing store (MERN) with Razorpay online payment, Cash on Delivery, and an admin panel.
 
-**Live:** _(deploy ke baad link yahan)_
+**Live:** https://raj-collections.vercel.app/
 
 ## Features
 
