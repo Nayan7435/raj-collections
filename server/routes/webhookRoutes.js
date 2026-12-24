@@ -1,67 +1,85 @@
-import crypto from 'crypto'
-import { Router } from 'express'
-import Order from '../models/Order.js'
+import { Router } from "express";
+import crypto from "node:crypto";
+import Order from "../models/Order.js";
 
-const router = Router()
+const router = Router();
 
-function isValidWebhook(rawBody, signature) {
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET
-  if (!secret || typeof signature !== 'string') return false
+function validSignature(rawBody, signature) {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret || typeof signature !== "string") return false;
 
-  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex')
-  const a = Buffer.from(expected)
-  const b = Buffer.from(signature)
-  return a.length === b.length && crypto.timingSafeEqual(a, b)
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(rawBody)
+    .digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// POST /api/webhooks/razorpay
-router.post('/', async (req, res) => {
-  // req.body yahan RAW (Buffer) hai, kyunki signature raw body par banti hai
-  if (!isValidWebhook(req.body, req.headers['x-razorpay-signature'])) {
-    return res.status(400).send('Invalid signature')
+// POST /api/webhooks/razorpay  (body raw hai, server.js me express.raw laga hai)
+router.post("/", async (req, res) => {
+  const signature = req.headers["x-razorpay-signature"];
+
+  if (!Buffer.isBuffer(req.body) || !validSignature(req.body, signature)) {
+    return res.status(400).json({ message: "Invalid signature" });
   }
 
-  let event
+  let event;
   try {
-    event = JSON.parse(req.body.toString('utf8'))
+    event = JSON.parse(req.body.toString("utf8"));
   } catch {
-    return res.status(400).send('Bad payload')
+    return res.status(400).json({ message: "Galat JSON" });
   }
 
-  const handled = ['order.paid', 'payment.captured'].includes(event.event)
-  const razorpayOrderId =
-    event.payload?.order?.entity?.id || event.payload?.payment?.entity?.order_id
-  const paymentId = event.payload?.payment?.entity?.id
+  // Sirf payment poori hone ke events chahiye, baaki par 200 (retry na ho)
+  if (event.event !== "order.paid" && event.event !== "payment.captured") {
+    return res.json({ ok: true, ignored: true });
+  }
 
-  // Jo event hume chahiye nahi, uspar bas 200 do (warna Razorpay baar-baar bhejta rahega)
-  if (!handled || !razorpayOrderId) {
-    return res.json({ ok: true })
+  const payment = event.payload?.payment?.entity;
+  const razorpayOrderId = event.payload?.order?.entity?.id || payment?.order_id;
+  const razorpayPaymentId = payment?.id;
+
+  if (!razorpayOrderId) {
+    return res.json({ ok: true, ignored: true });
   }
 
   try {
-    const order = await Order.findOne({ razorpayOrderId })
+    const order = await Order.findOne({ razorpayOrderId });
 
-    if (!order || order.paymentStatus === 'paid') {
-      return res.json({ ok: true })
+    // Ye order is database ka nahi hai (jaise localhost ki test payment): 200, retry ki zarurat nahi
+    if (!order) {
+      console.log(
+        "Webhook: ye order is database me nahi hai, ignore kiya:",
+        razorpayOrderId,
+      );
+      return res.json({ ok: true, ignored: true });
     }
 
-    order.paymentStatus = 'paid'
-    order.razorpayPaymentId = paymentId
-    if (order.orderStatus === 'payment_pending') {
-      order.orderStatus = 'placed'
-    }
-    await order.save()
-
-    if (order.orderStatus === 'cancelled') {
-      console.warn(`REFUND NEEDED: ${order.orderNumber} cancel tha, par payment aa gayi (${paymentId})`)
+    // Pehle se paid hai (verify call ne kar diya tha) to kuch nahi karna
+    if (order.paymentStatus === "paid") {
+      return res.json({ ok: true });
     }
 
-    res.json({ ok: true })
+    order.paymentStatus = "paid";
+    order.razorpayPaymentId = razorpayPaymentId || order.razorpayPaymentId;
+
+    if (order.orderStatus === "payment_pending") {
+      order.orderStatus = "placed";
+    } else if (order.orderStatus === "cancelled") {
+      console.warn(
+        `REFUND NEEDED: ${order.orderNumber} cancel tha, par payment aa gayi`,
+      );
+    }
+
+    await order.save();
+    return res.json({ ok: true });
   } catch (err) {
-    console.error(err)
-    // 500 dene par Razorpay thodi der baad dobara bhejta hai
-    res.status(500).send('Server error')
+    console.error(err);
+    // 500 par Razorpay dobara bhejega, jo DB error me sahi hai
+    return res.status(500).json({ message: "Webhook process nahi ho paya" });
   }
-})
+});
 
-export default router
+export default router;
