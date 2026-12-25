@@ -23,6 +23,8 @@ const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminOrders = lazy(() => import("./pages/admin/AdminOrders"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
 const ProductForm = lazy(() => import("./pages/admin/ProductForm"));
+import Policy from "./pages/Policy";
+import Contact from "./pages/Contact";
 
 export default function App() {
   return (
@@ -73,6 +75,17 @@ export default function App() {
                       />
                     </Route>
                   </Route>
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/privacy" element={<Policy slug="privacy" />} />
+                  <Route path="/terms" element={<Policy slug="terms" />} />
+                  <Route
+                    path="/refund-policy"
+                    element={<Policy slug="refund" />}
+                  />
+                  <Route
+                    path="/shipping-policy"
+                    element={<Policy slug="shipping" />}
+                  />
 
                   <Route path="*" element={<NotFound />} />
                 </Route>
