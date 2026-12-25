@@ -8,6 +8,8 @@ import { payWithRazorpay } from '../utils/razorpay'
 import FormField from '../components/FormFeild'
 import usePageTitle from '../hooks/usePageTitle'
 
+const inr = (n) => '₹' + n.toLocaleString('en-IN')
+
 export default function Checkout() {
   const { items, subtotal, clearCart } = useCart()
   const { user, token } = useAuth()
@@ -30,9 +32,10 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <div className="py-24 text-center">
-        <p>Cart khaali hai.</p>
-        <Link to="/shop" className="mt-4 inline-block underline">
+      <div className="mx-auto max-w-6xl px-4 py-28 text-center">
+        <h1 className="text-4xl text-brand md:text-5xl">Your cart is empty</h1>
+        <p className="mt-3 text-muted">Cart khaali hai. Pehle kuch pasand karke jodo.</p>
+        <Link to="/shop" className="btn mt-8">
           Shopping karo
         </Link>
       </div>
@@ -127,14 +130,15 @@ export default function Checkout() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="mx-auto grid max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]"
+      className="mx-auto grid max-w-6xl gap-12 px-4 py-10 md:py-14 lg:grid-cols-[1fr_380px]"
     >
-      <div className="space-y-8">
-        <section>
-          <h1 className="text-3xl font-bold text-brand">Checkout</h1>
-          <h2 className="mt-6 text-xl font-bold text-brand">Delivery Details</h2>
+      <div className="space-y-12">
+        <h1 className="text-4xl text-brand md:text-5xl">Checkout</h1>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <section>
+          <h2 className="text-2xl text-brand">Delivery details</h2>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <FormField label="Full Name" name="name" autoComplete="name"
               value={form.name} onChange={onChange} error={errors.name} />
             <FormField label="Mobile Number" name="phone" type="tel" inputMode="numeric"
@@ -156,16 +160,18 @@ export default function Checkout() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-brand">Payment</h2>
-          <div className="mt-4 space-y-3">
+          <h2 className="text-2xl text-brand">Payment</h2>
+          <div className="mt-5 space-y-3">
             {[
               ['online', 'Online Payment', 'UPI, Card, NetBanking, Wallet. COD charge nahi lagta.'],
               ['cod', 'Cash on Delivery', `Delivery par cash do (+₹${STORE.codFee} COD charge)`],
             ].map(([value, title, desc]) => (
               <label
                 key={value}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-4 ${
-                  method === value ? 'border-brand ring-1 ring-brand' : ''
+                className={`flex cursor-pointer items-start gap-3 border bg-white p-4 transition-colors ${
+                  method === value
+                    ? 'border-brand ring-1 ring-brand'
+                    : 'hover:border-stone-400'
                 }`}
               >
                 <input
@@ -176,8 +182,8 @@ export default function Checkout() {
                   className="mt-1 accent-brand"
                 />
                 <span>
-                  <span className="block font-medium">{title}</span>
-                  <span className="text-sm text-stone-500">{desc}</span>
+                  <span className="block font-medium text-brand">{title}</span>
+                  <span className="text-sm text-muted">{desc}</span>
                 </span>
               </label>
             ))}
@@ -185,54 +191,61 @@ export default function Checkout() {
         </section>
       </div>
 
-      <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm lg:sticky lg:top-24">
-        <h2 className="text-xl font-bold text-brand">Order Summary</h2>
+      <aside className="h-fit border bg-white p-6 lg:sticky lg:top-28">
+        <h2 className="text-2xl text-brand">Order summary</h2>
 
-        <ul className="mt-4 divide-y text-sm">
+        <ul className="mt-5 divide-y text-sm">
           {items.map((i) => (
-            <li key={i.key} className="flex justify-between gap-3 py-2">
-              <span>
-                {i.name} ({i.size}) × {i.qty}
+            <li key={i.key} className="flex items-center gap-3 py-3">
+              <img
+                src={i.image}
+                alt={i.name}
+                className="h-16 w-12 shrink-0 bg-linen object-cover"
+              />
+              <span className="flex-1">
+                {i.name}
+                <span className="block text-xs text-muted">
+                  Size {i.size}, Qty {i.qty}
+                </span>
               </span>
-              <span>₹{i.price * i.qty}</span>
+              <span>{inr(i.price * i.qty)}</span>
             </li>
           ))}
         </ul>
 
-        <div className="mt-4 space-y-2 border-t pt-4 text-sm">
+        <div className="mt-4 space-y-3 border-t pt-4 text-sm">
           <div className="flex justify-between">
-            <span>Subtotal</span>
-            <span>₹{subtotal}</span>
+            <span className="text-muted">Subtotal</span>
+            <span>{inr(subtotal)}</span>
           </div>
           <div className="flex justify-between">
-            <span>Shipping</span>
-            <span>{shipping === 0 ? 'FREE' : `₹${shipping}`}</span>
+            <span className="text-muted">Shipping</span>
+            <span>{shipping === 0 ? 'Free' : inr(shipping)}</span>
           </div>
           {codFee > 0 && (
             <div className="flex justify-between">
-              <span>COD charge</span>
-              <span>₹{codFee}</span>
+              <span className="text-muted">COD charge</span>
+              <span>{inr(codFee)}</span>
             </div>
           )}
-          <div className="flex justify-between border-t pt-2 text-base font-semibold">
+          <div className="flex justify-between border-t pt-4 text-base font-semibold text-brand">
             <span>Total</span>
-            <span>₹{total}</span>
+            <span>{inr(total)}</span>
           </div>
         </div>
 
         {serverError && (
-          <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{serverError}</p>
+          <p className="mt-4 border border-accent/30 bg-accent/5 p-3 text-sm text-accent">
+            {serverError}
+          </p>
         )}
 
-        <button
-          disabled={busy}
-          className="mt-5 w-full rounded-full bg-brand py-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
-        >
+        <button disabled={busy} className="btn mt-6 w-full">
           {busy
             ? 'Please wait...'
             : method === 'cod'
               ? 'Place Order (COD)'
-              : `Pay ₹${total}`}
+              : `Pay ${inr(total)}`}
         </button>
       </aside>
     </form>

@@ -92,3 +92,7 @@ h3 {
     @apply underline decoration-gold decoration-1 underline-offset-4 transition-colors hover:text-gold-dark;
   }
 }
+
+.rounded-full {
+  border-radius: 2px;
+}
