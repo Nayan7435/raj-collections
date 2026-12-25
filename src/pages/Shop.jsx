@@ -21,58 +21,76 @@ export default function Shop() {
 
   usePageTitle('Shop');
 
+  const clearFilters = () => {
+    setCategory("All");
+    setSearch("");
+  };
+
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-brand">Shop</h1>
+    <section className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+      <h1 className="text-4xl text-brand md:text-5xl">Shop</h1>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            onClick={() => setCategory(c)}
-            className={`rounded-full border px-4 py-1.5 text-sm ${
-              category === c
-                ? "border-brand bg-brand text-white"
-                : "bg-white hover:border-brand"
-            }`}
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b pb-4">
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCategory(c)}
+              className={`border-b pb-1 text-sm transition-colors ${
+                category === c
+                  ? "border-gold text-brand"
+                  : "border-transparent text-muted hover:text-brand"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-end gap-4">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search kapde..."
+            aria-label="Search kapde"
+            className="w-44 border-b bg-transparent py-1.5 text-sm outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
+          />
+
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort"
+            className="border bg-white px-3 py-2 text-sm"
           >
-            {c}
-          </button>
-        ))}
-
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search kapde..."
-          className="ml-auto rounded-full border bg-white px-4 py-1.5 text-sm outline-none focus:border-brand"
-        />
-
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="rounded-full border bg-white px-3 py-1.5 text-sm"
-        >
-          <option value="default">Sort: Featured</option>
-          <option value="low">Price: Low to High</option>
-          <option value="high">Price: High to Low</option>
-        </select>
+            <option value="default">Sort: Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
+        </div>
       </div>
 
       {loading && (
-        <p className="mt-10 text-center text-stone-500">Loading...</p>
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <div key={i} className="aspect-3/4 bg-linen" />
+          ))}
+        </div>
       )}
       {error && <p className="mt-10 text-center text-accent">{error}</p>}
 
       {!loading && !error && (
         <>
-          <p className="mt-4 text-sm text-stone-500">{list.length} products</p>
+          <p className="mt-5 text-sm text-muted">{list.length} products</p>
 
           {list.length === 0 ? (
-            <p className="mt-16 text-center text-stone-500">
-              Koi product nahi mila.
-            </p>
+            <div className="mt-16 text-center">
+              <p className="text-muted">Koi product nahi mila.</p>
+              <button onClick={clearFilters} className="link-line mt-3 text-sm">
+                Filters hatao
+              </button>
+            </div>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
               {list.map((p) => (
                 <ProductCard key={p._id} product={p} />
               ))}

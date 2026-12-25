@@ -7,6 +7,8 @@ import { payWithRazorpay } from '../utils/razorpay'
 import { PAYMENT_LABEL, STATUS_LABEL, formatDate } from '../utils/orderLabels'
 import usePageTitle from '../hooks/usePageTitle'
 
+const inr = (n) => '₹' + n.toLocaleString('en-IN')
+
 export default function Orders() {
   const { token, user } = useAuth()
   const location = useLocation()
@@ -81,29 +83,34 @@ export default function Orders() {
   }
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-brand">Mere Orders</h1>
+    <section className="mx-auto max-w-4xl px-4 py-10 md:py-14">
+      <h1 className="text-4xl text-brand md:text-5xl">Mere orders</h1>
 
       {notice && (
-        <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{notice}</p>
+        <p className="mt-6 border border-gold/40 bg-gold/10 p-3 text-sm text-gold-dark">
+          {notice}
+        </p>
       )}
       {actionError && (
-        <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{actionError}</p>
+        <p className="mt-4 border border-accent/30 bg-accent/5 p-3 text-sm text-accent">
+          {actionError}
+        </p>
       )}
 
-      {loading && <p className="mt-10 text-center text-stone-500">Loading...</p>}
+      {loading && <p className="mt-10 text-center text-muted">Loading...</p>}
       {error && <p className="mt-10 text-center text-accent">{error}</p>}
 
       {!loading && !error && orders.length === 0 && (
         <div className="mt-16 text-center">
-          <p className="text-stone-600">Abhi tak koi order nahi hai.</p>
-          <Link to="/shop" className="mt-4 inline-block underline">
+          <p className="text-2xl text-brand">Abhi tak koi order nahi hai</p>
+          <p className="mt-2 text-muted">Pehla order karte hi wo yahan dikhega.</p>
+          <Link to="/shop" className="btn mt-6">
             Shopping karo
           </Link>
         </div>
       )}
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-8 space-y-6">
         {orders.map((o) => {
           const paid = o.paymentStatus === 'paid'
           const canPay = o.orderStatus === 'payment_pending'
@@ -111,69 +118,80 @@ export default function Orders() {
           const paidOnline = o.paymentMethod === 'online' && paid && o.orderStatus === 'placed'
 
           return (
-            <article key={o._id} className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <article key={o._id} className="border bg-white p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3 text-sm">
                 <div>
-                  <p className="font-semibold">{o.orderNumber}</p>
-                  <p className="text-stone-500">{formatDate(o.createdAt)}</p>
+                  <p className="font-semibold text-brand">{o.orderNumber}</p>
+                  <p className="mt-0.5 text-muted">{formatDate(o.createdAt)}</p>
                 </div>
-                <span className="rounded-full bg-brand/10 px-3 py-1 font-medium text-brand">
+                <span
+                  className={`bg-linen px-3 py-1 text-sm font-medium ${
+                    o.orderStatus === 'cancelled' ? 'text-accent' : 'text-brand'
+                  }`}
+                >
                   {STATUS_LABEL[o.orderStatus]}
                 </span>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-6">
                 <OrderProgress status={o.orderStatus} />
               </div>
 
-              <ul className="mt-4 divide-y text-sm">
+              <ul className="mt-6 divide-y border-t text-sm">
                 {o.items.map((i) => (
-                  <li key={`${i.product}-${i.size}`} className="flex gap-3 py-3">
-                    <img src={i.image} alt={i.name} className="h-16 w-14 rounded-lg object-cover" />
+                  <li key={`${i.product}-${i.size}`} className="flex gap-4 py-4">
+                    <img
+                      src={i.image}
+                      alt={i.name}
+                      className="h-20 w-16 shrink-0 bg-linen object-cover"
+                    />
                     <div className="flex-1">
-                      <p className="font-medium">{i.name}</p>
-                      <p className="text-stone-500">
-                        Size: {i.size} · Qty: {i.qty}
+                      <p className="font-medium text-brand">{i.name}</p>
+                      <p className="mt-1 text-muted">
+                        Size {i.size}, Qty {i.qty}
                       </p>
                     </div>
-                    <p className="font-semibold">₹{i.price * i.qty}</p>
+                    <p className="font-semibold text-brand">{inr(i.price * i.qty)}</p>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
-                <span className="text-stone-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
+                <span className="text-muted">
                   {PAYMENT_LABEL[o.paymentMethod]}
-                  {paid ? ' · Paid' : ''}
+                  {paid && <span className="ml-2 text-gold-dark">Paid</span>}
                 </span>
-                <span className="font-semibold">Total: ₹{o.total}</span>
+                <span className="text-base font-semibold text-brand">Total {inr(o.total)}</span>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-4">
-                {canPay && (
-                  <button
-                    onClick={() => handlePay(o)}
-                    disabled={busyId === o._id}
-                    className="rounded-full bg-brand px-6 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
-                  >
-                    {busyId === o._id ? 'Please wait...' : `Ab pay karo (₹${o.total})`}
-                  </button>
-                )}
-                {canCancel && (
-                  <button
-                    onClick={() => handleCancel(o._id)}
-                    disabled={busyId === o._id}
-                    className="text-sm text-stone-500 underline disabled:opacity-60"
-                  >
-                    Order cancel karo
-                  </button>
-                )}
-                {paidOnline && (
-                  <p className="text-xs text-stone-500">
-                    Cancel ya refund ke liye humse contact karo.
-                  </p>
-                )}
-              </div>
+              {(canPay || canCancel || paidOnline) && (
+                <div className="mt-5 flex flex-wrap items-center gap-5">
+                  {canPay && (
+                    <button
+                      onClick={() => handlePay(o)}
+                      disabled={busyId === o._id}
+                      className="btn px-6 py-2.5"
+                    >
+                      {busyId === o._id ? 'Please wait...' : `Ab pay karo (${inr(o.total)})`}
+                    </button>
+                  )}
+                  {canCancel && (
+                    <button
+                      onClick={() => handleCancel(o._id)}
+                      disabled={busyId === o._id}
+                      className="text-sm text-muted underline decoration-gold decoration-1 underline-offset-4 transition-colors hover:text-brand disabled:opacity-60"
+                    >
+                      Order cancel karo
+                    </button>
+                  )}
+                  {paidOnline && (
+                    <p className="text-xs text-muted">
+                      Cancel ya refund ke liye humse{' '}
+                      <Link to="/contact" className="link-line">contact karo</Link>.
+                    </p>
+                  )}
+                </div>
+              )}
             </article>
           )
         })}
