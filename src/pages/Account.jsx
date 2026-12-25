@@ -8,29 +8,28 @@ export default function Account() {
   usePageTitle('My Account');
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-14">
-      <h1 className="text-3xl font-bold text-brand">Mera Account</h1>
+    <section className="mx-auto max-w-xl px-4 py-14 md:py-20">
+      <h1 className="text-4xl text-brand md:text-5xl">Mera account</h1>
 
-      <div className="mt-8 space-y-3 rounded-2xl bg-white p-6 shadow-sm">
-        <p>
-          <span className="text-stone-500">Naam:</span> {user.name}
-        </p>
-        <p>
-          <span className="text-stone-500">Email:</span> {user.email}
-        </p>
-        <p>
-          <span className="text-stone-500">Type:</span> {user.role}
-        </p>
-      </div>
+      <dl className="mt-10 grid gap-x-6 gap-y-4 border bg-white p-6 text-sm sm:grid-cols-[6rem_1fr]">
+        <dt className="text-muted">Naam</dt>
+        <dd className="font-medium text-brand">{user.name}</dd>
 
-      <div className="mt-6 flex gap-3">
-        <Link to="/shop" className="rounded-full border border-brand px-6 py-2.5 text-brand">
+        <dt className="text-muted">Email</dt>
+        <dd>{user.email}</dd>
+
+        <dt className="text-muted">Type</dt>
+        <dd className="capitalize">{user.role}</dd>
+      </dl>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link to="/orders" className="btn-outline">
+          Mere orders
+        </Link>
+        <Link to="/shop" className="btn-outline">
           Shopping karo
         </Link>
-        <button
-          onClick={logout}
-          className="rounded-full bg-brand px-6 py-2.5 text-white hover:opacity-90"
-        >
+        <button onClick={logout} className="btn">
           Logout
         </button>
       </div>

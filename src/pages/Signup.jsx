@@ -45,11 +45,11 @@ export default function Signup() {
   }
 
   return (
-    <section className="mx-auto max-w-md px-4 py-14">
-      <h1 className="text-3xl font-bold text-brand">Signup</h1>
-      <p className="mt-1 text-sm text-stone-600">Account banao aur order karna shuru karo.</p>
+    <section className="mx-auto max-w-md px-4 py-16 md:py-24">
+      <h1 className="text-4xl text-brand md:text-5xl">Signup</h1>
+      <p className="mt-2 text-muted">Account banao aur order karna shuru karo.</p>
 
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-4">
+      <form onSubmit={onSubmit} noValidate className="mt-10 space-y-5">
         <FormField
           label="Full Name"
           name="name"
@@ -87,20 +87,19 @@ export default function Signup() {
         />
 
         {serverError && (
-          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{serverError}</p>
+          <p className="border border-accent/30 bg-accent/5 p-3 text-sm text-accent">
+            {serverError}
+          </p>
         )}
 
-        <button
-          disabled={busy}
-          className="w-full rounded-full bg-brand py-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
-        >
+        <button disabled={busy} className="btn w-full">
           {busy ? 'Please wait...' : 'Account banao'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-stone-600">
+      <p className="mt-8 text-sm text-muted">
         Pehle se account hai?{' '}
-        <Link to="/login" state={{ from }} className="font-medium text-brand underline">
+        <Link to="/login" state={{ from }} className="link-line font-medium text-brand">
           Login karo
         </Link>
       </p>

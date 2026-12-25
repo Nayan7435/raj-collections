@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext'
 import { PAYMENT_LABEL } from '../utils/orderLabels'
 import usePageTitle from '../hooks/usePageTitle'
 
+const inr = (n) => '₹' + n.toLocaleString('en-IN')
+
 export default function OrderSuccess() {
   const { id } = useParams()
   const { token } = useAuth()
@@ -33,14 +35,14 @@ export default function OrderSuccess() {
   }, [id, token])
 
   if (loading) {
-    return <p className="py-24 text-center text-stone-500">Loading...</p>
+    return <p className="py-24 text-center text-muted">Loading...</p>
   }
 
   if (error || !order) {
     return (
       <div className="py-24 text-center">
         <p className="text-accent">{error || 'Order nahi mila.'}</p>
-        <Link to="/orders" className="mt-4 inline-block underline">
+        <Link to="/orders" className="link-line mt-4 inline-block">
           Mere orders dekho
         </Link>
       </div>
@@ -50,44 +52,58 @@ export default function OrderSuccess() {
   const a = order.shippingAddress
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-16 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">
+    <section className="mx-auto max-w-2xl px-4 py-14 md:py-20">
+      <div className="flex h-14 w-14 items-center justify-center border border-gold text-2xl text-gold-dark">
         ✓
       </div>
-      <h1 className="mt-6 text-3xl font-bold text-brand">Order Confirmed!</h1>
-      <p className="mt-2 text-stone-600">Thank you, {a.name}. Aapka order place ho gaya hai.</p>
+      <h1 className="mt-6 text-4xl text-brand md:text-5xl">Order confirmed</h1>
+      <p className="mt-3 text-muted">Thank you, {a.name}. Aapka order place ho gaya hai.</p>
 
-      <div className="mt-8 space-y-1 rounded-2xl bg-white p-5 text-left text-sm shadow-sm">
-        <p><b>Order No:</b> {order.orderNumber}</p>
-        <p><b>Payment:</b> {PAYMENT_LABEL[order.paymentMethod]}</p>
-        <p>
-          <b>Deliver to:</b> {a.address}, {a.city}, {a.state} - {a.pincode}
-        </p>
-        <p><b>Phone:</b> {a.phone}</p>
+      <div className="mt-10">
+        <div className="tape" />
+        <div className="border border-t-0 bg-white p-6 text-sm">
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[8rem_1fr]">
+            <dt className="text-muted">Order no</dt>
+            <dd className="font-medium text-brand">{order.orderNumber}</dd>
 
-        <ul className="mt-3 divide-y border-t pt-2">
-          {order.items.map((i) => (
-            <li key={`${i.product}-${i.size}`} className="flex justify-between gap-3 py-2">
-              <span>
-                {i.name} ({i.size}) × {i.qty}
-              </span>
-              <span>₹{i.price * i.qty}</span>
-            </li>
-          ))}
-        </ul>
+            <dt className="text-muted">Payment</dt>
+            <dd>{PAYMENT_LABEL[order.paymentMethod]}</dd>
 
-        <p className="border-t pt-3 text-base font-semibold">
-          {order.paymentMethod === 'cod'
-            ? `Delivery par dena hai: ₹${order.total}`
-            : `Total: ₹${order.total}`}
-        </p>
+            <dt className="text-muted">Deliver to</dt>
+            <dd>
+              {a.address}, {a.city}, {a.state} - {a.pincode}
+            </dd>
+
+            <dt className="text-muted">Phone</dt>
+            <dd>{a.phone}</dd>
+          </dl>
+
+          <ul className="mt-6 divide-y border-t">
+            {order.items.map((i) => (
+              <li key={`${i.product}-${i.size}`} className="flex justify-between gap-3 py-3">
+                <span>
+                  {i.name}
+                  <span className="block text-xs text-muted">
+                    Size {i.size}, Qty {i.qty}
+                  </span>
+                </span>
+                <span>{inr(i.price * i.qty)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <p className="flex justify-between border-t pt-4 text-base font-semibold text-brand">
+            <span>{order.paymentMethod === 'cod' ? 'Delivery par dena hai' : 'Total'}</span>
+            <span>{inr(order.total)}</span>
+          </p>
+        </div>
       </div>
 
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <Link to="/orders" className="rounded-full bg-brand px-6 py-3 font-medium text-white">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Link to="/orders" className="btn">
           Mere orders
         </Link>
-        <Link to="/shop" className="rounded-full border border-brand px-6 py-3 font-medium text-brand">
+        <Link to="/shop" className="btn-outline">
           Aur shopping karo
         </Link>
       </div>

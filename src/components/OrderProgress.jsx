@@ -8,34 +8,27 @@ export default function OrderProgress({ status }) {
   }
 
   if (status === 'payment_pending') {
-    return <p className="text-sm font-medium text-amber-700">Payment baaki hai</p>
+    return <p className="text-sm font-medium text-gold-dark">Payment baaki hai</p>
   }
 
   const current = STEPS.indexOf(status)
 
   return (
-    <ol className="flex items-center text-xs">
+    <ol className="grid grid-cols-4 gap-2">
       {STEPS.map((s, i) => (
-        <li key={s} className="flex flex-1 items-center last:flex-none">
-          <span
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-              i <= current ? 'bg-brand text-white' : 'bg-stone-200 text-stone-500'
+        <li key={s} aria-current={i === current ? 'step' : undefined}>
+          <div
+            className={`h-1 ${
+              i < current ? 'bg-brand' : i === current ? 'bg-gold' : 'bg-line'
             }`}
-          >
-            {i + 1}
-          </span>
-          <span
-            className={`ml-2 hidden sm:inline ${
-              i <= current ? 'font-medium text-brand' : 'text-stone-500'
+          />
+          <p
+            className={`mt-2 text-xs ${
+              i <= current ? 'font-medium text-brand' : 'text-muted'
             }`}
           >
             {STATUS_LABEL[s]}
-          </span>
-          {i < STEPS.length - 1 && (
-            <span
-              className={`mx-2 h-0.5 flex-1 ${i < current ? 'bg-brand' : 'bg-stone-200'}`}
-            />
-          )}
+          </p>
         </li>
       ))}
     </ol>
