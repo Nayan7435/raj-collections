@@ -1,7 +1,94 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #1f3d36;
-  --color-accent: #c8553d;
-  --color-sand: #f6f1ea;
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+
+  --color-paper: #f6f5ef;
+  --color-linen: #eceadf;
+  --color-white: #fbfaf6;
+  --color-ink: #13241f;
+  --color-brand: #17302a;
+  --color-sand: #f6f5ef;
+  --color-gold: #a8863b;
+  --color-gold-dark: #7d5f1e;
+  --color-accent: #9b2f25;
+  --color-line: #d8d5c6;
+  --color-muted: #5c6b65;
+
+  --color-stone-100: #eceadf;
+  --color-stone-200: #e2dfd2;
+  --color-stone-300: #cfccbc;
+  --color-stone-400: #9aa097;
+  --color-stone-500: #6b7872;
+  --color-stone-600: #5c6b65;
+  --color-stone-700: #44524c;
+  --color-stone-800: #2b3a34;
+
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+
+  --shadow-sm: 0 0 0 1px #d8d5c6;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+  }
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+/* Headings serif me. Ye rule layer ke bahar hai, taaki font-bold jaisi classes isse na todein
+   (Instrument Serif me sirf ek weight hai). */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.01em;
+}
+
+/* Darzi ke measuring tape jaisi ruler line */
+.tape {
+  height: 11px;
+  border-bottom: 1px solid var(--color-gold);
+  background:
+    linear-gradient(to right, var(--color-gold) 1px, transparent 1px) 0 100% / 40px 10px repeat-x,
+    linear-gradient(to right, var(--color-gold) 1px, transparent 1px) 0 100% / 8px 5px repeat-x;
+  opacity: 0.75;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center bg-brand px-8 py-3.5 text-sm font-medium tracking-wide text-paper transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center border border-brand px-8 py-3.5 text-sm font-medium tracking-wide text-brand transition-colors hover:bg-brand hover:text-paper;
+  }
+  .link-line {
+    @apply underline decoration-gold decoration-1 underline-offset-4 transition-colors hover:text-gold-dark;
+  }
 }
