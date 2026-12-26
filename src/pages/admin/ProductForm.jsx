@@ -21,6 +21,9 @@ const emptyForm = {
   image: '',
 }
 
+const inputCls =
+  'w-full border bg-white px-3.5 py-2.5 outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand'
+
 export default function ProductForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
@@ -70,14 +73,14 @@ export default function ProductForm() {
   }, [id])
 
   if (loading) {
-    return <p className="py-24 text-center text-stone-500">Loading...</p>
+    return <p className="py-24 text-center text-muted">Loading...</p>
   }
 
   if (notFound) {
     return (
       <div className="py-24 text-center">
         <p>Product nahi mila.</p>
-        <Link to="/admin/products" className="mt-4 inline-block underline">
+        <Link to="/admin/products" className="link-line mt-4 inline-block">
           Products par wapas jao
         </Link>
       </div>
@@ -172,15 +175,15 @@ export default function ProductForm() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-10">
-      <Link to="/admin/products" className="text-sm text-stone-600 hover:text-accent">
+    <section className="mx-auto max-w-2xl px-4 py-10 md:py-14">
+      <Link to="/admin/products" className="link-line text-sm text-muted">
         ← Products
       </Link>
-      <h1 className="mt-4 text-3xl font-bold text-brand">
+      <h1 className="mt-4 text-4xl text-brand md:text-5xl">
         {isEdit ? 'Product edit karo' : 'Naya product'}
       </h1>
 
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
+      <form onSubmit={onSubmit} noValidate className="mt-10 space-y-6">
         <FormField
           label="Product ka naam"
           name="name"
@@ -190,12 +193,12 @@ export default function ProductForm() {
         />
 
         <label className="block text-sm">
-          <span className="mb-1 block text-stone-600">Category</span>
+          <span className="mb-1.5 block text-muted">Category</span>
           <select
             name="category"
             value={form.category}
             onChange={onChange}
-            className="w-full rounded-lg border bg-white px-3 py-2 outline-none focus:border-brand"
+            className={inputCls}
           >
             {CATS.map((c) => (
               <option key={c} value={c}>
@@ -205,7 +208,7 @@ export default function ProductForm() {
           </select>
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           <FormField
             label="Price (₹)"
             name="price"
@@ -229,7 +232,7 @@ export default function ProductForm() {
         </div>
 
         <fieldset className="text-sm">
-          <legend className="mb-2 text-stone-600">Sizes aur stock</legend>
+          <legend className="mb-2 text-muted">Sizes aur stock</legend>
 
           <div className="space-y-2">
             {form.variants.map((v, i) => (
@@ -239,7 +242,7 @@ export default function ProductForm() {
                   placeholder="Size (S, M, 32...)"
                   value={v.size}
                   onChange={(e) => setVariant(i, 'size', e.target.value)}
-                  className="w-full rounded-lg border bg-white px-3 py-2 outline-none focus:border-brand"
+                  className={inputCls}
                 />
                 <input
                   aria-label={`Size ${i + 1} ka stock`}
@@ -249,14 +252,14 @@ export default function ProductForm() {
                   inputMode="numeric"
                   value={v.stock}
                   onChange={(e) => setVariant(i, 'stock', e.target.value)}
-                  className="w-32 rounded-lg border bg-white px-3 py-2 outline-none focus:border-brand"
+                  className={`${inputCls} w-32 shrink-0`}
                 />
                 <button
                   type="button"
                   onClick={() => removeVariant(i)}
                   disabled={form.variants.length === 1}
                   aria-label={`Size ${i + 1} hatao`}
-                  className="px-2 text-lg text-stone-500 disabled:opacity-30"
+                  className="px-2 text-lg text-muted hover:text-accent disabled:opacity-30"
                 >
                   ×
                 </button>
@@ -267,7 +270,7 @@ export default function ProductForm() {
           <button
             type="button"
             onClick={addVariant}
-            className="mt-3 text-sm font-medium text-brand underline"
+            className="link-line mt-3 text-sm font-medium text-brand"
           >
             + Ek aur size jodo
           </button>
@@ -275,7 +278,7 @@ export default function ProductForm() {
         </fieldset>
 
         <div className="text-sm">
-          <label htmlFor="photo" className="mb-1 block text-stone-600">
+          <label htmlFor="photo" className="mb-1.5 block text-muted">
             Product ki photo (JPG, PNG ya WebP, 5 MB tak)
           </label>
           <input
@@ -284,27 +287,26 @@ export default function ProductForm() {
             accept="image/jpeg,image/png,image/webp"
             onChange={onFile}
             disabled={uploading}
-            className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand file:px-4 file:py-2 file:text-white"
+            className="block w-full border bg-white p-2 text-sm file:mr-3 file:border-0 file:bg-brand file:px-4 file:py-2 file:text-white"
           />
-          {uploading && <p className="mt-2 text-stone-500">Photo upload ho rahi hai...</p>}
+          {uploading && <p className="mt-2 text-muted">Photo upload ho rahi hai...</p>}
           {errors.image && <p className="mt-2 text-xs text-accent">{errors.image}</p>}
           {form.image && (
             <img
               src={form.image}
               alt="Product preview"
-              className="mt-3 h-48 w-36 rounded-xl object-cover"
+              className="mt-3 h-48 w-36 border object-cover"
             />
           )}
         </div>
 
         {serverError && (
-          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{serverError}</p>
+          <p className="border border-accent/30 bg-accent/5 p-3 text-sm text-accent">
+            {serverError}
+          </p>
         )}
 
-        <button
-          disabled={saving || uploading}
-          className="rounded-full bg-brand px-10 py-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
-        >
+        <button disabled={saving || uploading} className="btn">
           {saving ? 'Save ho raha hai...' : isEdit ? 'Changes save karo' : 'Product jodo'}
         </button>
       </form>

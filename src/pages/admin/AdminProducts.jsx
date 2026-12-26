@@ -4,6 +4,8 @@ import { adminDeleteProduct, getProducts } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import usePageTitle from '../../hooks/usePageTitle'
 
+const inr = (n) => '₹' + n.toLocaleString('en-IN')
+
 export default function AdminProducts() {
   const { token } = useAuth()
 
@@ -47,37 +49,36 @@ export default function AdminProducts() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold text-brand">Admin: Products</h1>
-        <Link
-          to="/admin/products/new"
-          className="rounded-full bg-brand px-6 py-2.5 text-sm font-medium text-white hover:opacity-90"
-        >
+    <section className="mx-auto max-w-5xl px-4 py-10 md:py-14">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-4xl text-brand md:text-5xl">Products</h1>
+        <Link to="/admin/products/new" className="btn">
           + Naya product
         </Link>
       </div>
 
-      {loading && <p className="mt-10 text-center text-stone-500">Loading...</p>}
+      {loading && <p className="mt-10 text-center text-muted">Loading...</p>}
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <p className="mt-4 border border-accent/30 bg-accent/5 p-3 text-sm text-accent">
+          {error}
+        </p>
       )}
 
       {!loading && products.length === 0 && !error && (
-        <p className="mt-10 text-center text-stone-500">Abhi koi product nahi hai.</p>
+        <p className="mt-10 text-center text-muted">Abhi koi product nahi hai.</p>
       )}
 
-      <ul className="mt-6 divide-y rounded-2xl bg-white shadow-sm">
+      <ul className="mt-8 divide-y border bg-white">
         {products.map((p) => (
           <li key={p._id} className="flex flex-wrap items-center gap-4 p-4">
-            <img src={p.image} alt={p.name} className="h-20 w-16 rounded-lg object-cover" />
+            <img src={p.image} alt={p.name} className="h-20 w-16 object-cover" />
 
             <div className="min-w-0 flex-1">
-              <p className="font-medium">{p.name}</p>
-              <p className="text-sm text-stone-500">{p.category}</p>
+              <p className="font-medium text-brand">{p.name}</p>
+              <p className="text-sm text-muted">{p.category}</p>
               <p className="text-sm">
-                <span className="font-semibold">₹{p.price}</span>{' '}
-                <span className="text-stone-400 line-through">₹{p.mrp}</span>
+                <span className="font-semibold text-brand">{inr(p.price)}</span>{' '}
+                <span className="text-muted line-through">{inr(p.mrp)}</span>
               </p>
               <p className="mt-1 text-sm">
                 {p.variants.map((v) => (
@@ -87,8 +88,8 @@ export default function AdminProducts() {
                       v.stock === 0
                         ? 'font-medium text-accent'
                         : v.stock <= 3
-                          ? 'font-medium text-amber-700'
-                          : 'text-stone-600'
+                          ? 'font-medium text-gold-dark'
+                          : 'text-muted'
                     }`}
                   >
                     {v.size}: {v.stock}
@@ -97,14 +98,17 @@ export default function AdminProducts() {
               </p>
             </div>
 
-            <div className="flex items-center gap-4 text-sm">
-              <Link to={`/admin/products/${p._id}/edit`} className="font-medium text-brand underline">
+            <div className="flex items-center gap-5 text-sm">
+              <Link
+                to={`/admin/products/${p._id}/edit`}
+                className="link-line font-medium text-brand"
+              >
                 Edit
               </Link>
               <button
                 onClick={() => handleDelete(p)}
                 disabled={deletingId === p._id}
-                className="text-accent underline disabled:opacity-60"
+                className="text-accent underline underline-offset-4 disabled:opacity-60"
               >
                 {deletingId === p._id ? 'Delete ho raha hai...' : 'Delete'}
               </button>

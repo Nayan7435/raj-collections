@@ -11,6 +11,8 @@ import {
 const STATUSES = ["placed", "confirmed", "shipped", "delivered", "cancelled"];
 const FILTERS = ["all", ...STATUSES];
 
+const inr = (n) => "₹" + n.toLocaleString("en-IN");
+
 export default function AdminOrders() {
   const { token } = useAuth();
 
@@ -61,18 +63,18 @@ export default function AdminOrders() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-brand">Admin: Orders</h1>
+    <section className="mx-auto max-w-5xl px-4 py-10 md:py-14">
+      <h1 className="text-4xl text-brand md:text-5xl">Orders</h1>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-b">
         {FILTERS.map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`rounded-full border px-4 py-1.5 text-sm ${
+            className={`-mb-px border-b-2 py-2.5 text-sm ${
               filter === f
-                ? "border-brand bg-brand text-white"
-                : "bg-white hover:border-brand"
+                ? "border-gold font-medium text-brand"
+                : "border-transparent text-muted hover:text-brand"
             }`}
           >
             {f === "all" ? "Sab" : STATUS_LABEL[f]}
@@ -80,17 +82,15 @@ export default function AdminOrders() {
         ))}
       </div>
 
-      {loading && (
-        <p className="mt-10 text-center text-stone-500">Loading...</p>
-      )}
+      {loading && <p className="mt-10 text-center text-muted">Loading...</p>}
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p className="mt-4 border border-accent/30 bg-accent/5 p-3 text-sm text-accent">
           {error}
         </p>
       )}
 
       {!loading && orders.length === 0 && !error && (
-        <p className="mt-10 text-center text-stone-500">Koi order nahi mila.</p>
+        <p className="mt-10 text-center text-muted">Koi order nahi mila.</p>
       )}
 
       <div className="mt-6 space-y-5">
@@ -101,24 +101,24 @@ export default function AdminOrders() {
           );
 
           return (
-            <article key={o._id} className="rounded-2xl bg-white p-5 shadow-sm">
+            <article key={o._id} className="border bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="text-sm">
-                  <p className="font-semibold">{o.orderNumber}</p>
-                  <p className="text-stone-500">{formatDate(o.createdAt)}</p>
-                  <p className="mt-1 text-stone-500">
+                  <p className="font-semibold text-brand">{o.orderNumber}</p>
+                  <p className="text-muted">{formatDate(o.createdAt)}</p>
+                  <p className="mt-1 text-muted">
                     Account: {o.user?.name || "Deleted user"} (
                     {o.user?.email || "-"})
                   </p>
                 </div>
 
                 <label className="text-sm">
-                  <span className="mr-2 text-stone-500">Status</span>
+                  <span className="mr-2 text-muted">Status</span>
                   <select
                     value={o.orderStatus}
                     disabled={locked || savingId === o._id}
                     onChange={(e) => changeStatus(o._id, e.target.value)}
-                    className="rounded-lg border bg-white px-3 py-1.5 disabled:opacity-60"
+                    className="border bg-white px-3 py-1.5 outline-none focus:border-brand disabled:opacity-60"
                   >
                     {(STATUSES.includes(o.orderStatus)
                       ? STATUSES
@@ -132,11 +132,11 @@ export default function AdminOrders() {
                 </label>
               </div>
 
-              <div className="mt-4 rounded-lg bg-stone-50 p-3 text-sm">
-                <p className="font-medium">
+              <div className="mt-4 bg-linen p-3 text-sm">
+                <p className="font-medium text-brand">
                   {a.name} · {a.phone}
                 </p>
-                <p className="text-stone-600">
+                <p className="text-muted">
                   {a.address}, {a.city}, {a.state} - {a.pincode}
                 </p>
               </div>
@@ -150,17 +150,17 @@ export default function AdminOrders() {
                     <span>
                       {i.name} ({i.size}) × {i.qty}
                     </span>
-                    <span>₹{i.price * i.qty}</span>
+                    <span>{inr(i.price * i.qty)}</span>
                   </li>
                 ))}
               </ul>
 
               <div className="mt-3 flex flex-wrap justify-between gap-2 border-t pt-3 text-sm">
-                <span className="text-stone-600">
+                <span className="text-muted">
                   {PAYMENT_LABEL[o.paymentMethod]} ·{" "}
                   {o.paymentStatus === "paid" ? "Paid" : "Payment pending"}
                 </span>
-                <span className="font-semibold">Total: ₹{o.total}</span>
+                <span className="font-semibold text-brand">Total: {inr(o.total)}</span>
               </div>
             </article>
           );
